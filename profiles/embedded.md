@@ -16,7 +16,7 @@ program builds without Node.
 | --- | --- | --- | --- |
 | EMB-2 | The build writes fixed file names: `assets/app.js` for the entry, `assets/<name>.js` for each lazily loaded chunk and `assets/<name>.<ext>` for every other file, as [baseline/vite.config.ts](../baseline/vite.config.ts) sets. | drift | `**/vite.config.*`, `**/dist/**` |
 | EMB-3 | Commit `dist/`, and un-ignore it with `!dist/` in the app's `.gitignore`, so a global ignore of `dist` cannot hide it. The build writes no source maps. | drift | `**/.gitignore`, `**/dist/**`, `**/vite.config.*` |
-| EMB-4 | The bundle depends only on the committed source, the lockfile and the pinned Node and pnpm (BASE-13). Tailwind reads class names only from `src/`, through `@import "tailwindcss" source("./")` in `src/index.css`. The build reads no clock, environment variable or git state, so it writes the same bytes on every machine. | drift for the import, review for the rest | `**/src/index.css`, `**/vite.config.*`, `**/package.json`, `**/pnpm-lock.yaml`, `**/.node-version` |
+| EMB-4 | The bundle depends only on the committed source, the lockfile and the pinned Node (BASE-35) and pnpm (BASE-13). Tailwind reads class names only from `src/`, through `@import "tailwindcss" source("./")` in `src/index.css`. The build reads no clock, environment variable or git state, so it writes the same bytes on every machine. | drift for the import, review for the rest | `**/src/index.css`, `**/vite.config.*`, `**/package.json`, `**/pnpm-lock.yaml`, `**/.node-version` |
 
 ## test
 
