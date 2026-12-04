@@ -36,9 +36,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # pnpm/action-setup installs the pnpm that `packageManager` names, and
-      # setup-node the Node that .node-version names (BASE-13). setup-node
-      # caches pnpm's store, keyed by the lockfile.
+      # pnpm/action-setup installs the pnpm that `packageManager` names
+      # (BASE-13), and setup-node the Node that .node-version names (BASE-35).
+      # setup-node caches pnpm's store, keyed by the lockfile.
       - uses: pnpm/action-setup@d9184bf108216479bc5a137cc391f4d7b14c870b # v6.1.0
         with:
           package_json_file: examples/snippetshelf/package.json

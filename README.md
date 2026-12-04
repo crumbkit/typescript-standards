@@ -25,7 +25,7 @@ profiles/
 ├── app.md                     APP-*   React apps that run in a browser
 └── embedded.md                EMB-*   apps whose bundle a program embeds
 baseline/                      files a project copies unchanged
-├── .node-version              the exact Node release (BASE-13)
+├── .node-version              the exact Node release (BASE-35)
 ├── package.json               the scripts, the pins and the size budgets
 ├── pnpm-workspace.yaml        pnpm's install settings (BASE-13, BASE-14)
 ├── tsconfig.json              the compiler settings (BASE-1)
@@ -155,6 +155,10 @@ These facts were checked against the npm registry and primary sources on
 2026-11-01. A rule that depends on one cites it.
 
 - Node 26.13.0 is the current LTS release (nodejs.org, 28 October 2026).
+- Dependabot does not read `.node-version`. No ecosystem it supports
+  updates the Node release that the file names, so a person raises it
+  (GitHub Docs, "Supported ecosystems and repositories", checked
+  2026-12-04). BASE-35 depends on this fact.
 - TypeScript 7.0.2 is the current release. TypeScript 7 is the compiler
   rewritten in Go. Its package exports only an unstable API, and
   typescript-eslint 8.72.1 declares support for TypeScript below 6.1, so
