@@ -36,6 +36,14 @@ group the list lacks. A rule that needs a new group waits until the group is
 added there and the pin in
 [.github/workflows/ci.yml](../.github/workflows/ci.yml) moves.
 
+## Version pins
+
+[profiles/pins.toml](../profiles/pins.toml) says where a project pins its
+language version, as BASE-35 states it: the file, the place in the file and
+the release's shape. trew copies it into each index and judges each pin
+against the project's files. `bin/pins` describes the keys, and the `pins`
+job in ci.yml runs its tests.
+
 ## Where a rule applies
 
 Every rule table ends with a "Where it applies" column. It lists glob
