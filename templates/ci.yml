@@ -1,8 +1,8 @@
 # A workflow that runs the pull-request lane and the scheduled advisory check
-# from README.md. A project copies it to .github/workflows/ci.yml, removes the
-# steps whose "Runs when" condition it does not meet, and records the lanes
-# in its map's `lanes` decision (BASE-16). A project whose app is not at the
-# repository root sets `defaults.run.working-directory` and the paths that
+# from docs/lanes.md. A project copies it to .github/workflows/ci.yml, removes
+# the steps whose "Runs when" condition it does not meet, and records the
+# lanes in its map's `lanes` decision (BASE-16). A project whose app is not at
+# the repository root sets `defaults.run.working-directory` and the paths that
 # name its files.
 name: CI
 
