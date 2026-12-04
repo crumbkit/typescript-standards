@@ -23,7 +23,8 @@ adoption.md                    the typescript-standards.toml format
 profiles/
 ├── base.md                    BASE-*  every project
 ├── app.md                     APP-*   React apps that run in a browser
-└── embedded.md                EMB-*   apps whose bundle a program embeds
+├── embedded.md                EMB-*   apps whose bundle a program embeds
+└── pins.toml                  where a project pins its language version (BASE-35), which trew reads
 baseline/                      files a project copies unchanged
 ├── .node-version              the exact Node release (BASE-35)
 ├── package.json               the scripts, the pins and the size budgets
@@ -44,11 +45,15 @@ examples/
 └── snippetshelf/              a small app that adopts every profile and passes every check
 docs/
 ├── lanes.md                   the pull-request lane, the scheduled checks, this repository's checks
-├── rules.md                   check tiers, concern groups, where a rule applies, versions
+├── rules.md                   check tiers, concern groups, version pins, where a rule applies, versions
 ├── toolchain.md               toolchain facts and the versions the baseline pins
 └── decisions/                 the choices behind the rules, and review findings not taken
-.github/workflows/ci.yml       this repository's CI: the lane on the example, drift, rule groups
+.github/workflows/ci.yml       this repository's CI: the lane on the example, drift, rule groups, pins
 bin/drift                      checks that the example uses the baseline unchanged
+bin/pins                       checks profiles/pins.toml
+tests/
+├── pins/                      pins.toml fixtures for tests/pins.sh
+└── pins.sh                    tests bin/pins and checks profiles/pins.toml
 ```
 
 ## Profiles

@@ -1,5 +1,6 @@
 # The repository's own lane: templates/ci.yml run against the example app,
-# plus the drift check of the example against the baseline.
+# plus the drift check of the example against the baseline and the check of
+# profiles/pins.toml.
 name: CI
 
 on:
@@ -113,6 +114,25 @@ jobs:
           persist-credentials: false
       - name: groups
         run: .standards/bin/rule-groups .
+
+  # tests/pins.sh tests bin/pins against its fixtures and checks
+  # profiles/pins.toml, the BASE-35 pin that trew reads. The runner's
+  # python3 reads TOML with tomllib.
+  pins:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read # actions/checkout reads the repository.
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: pins
+        run: sh tests/pins.sh
 
   advisories:
     if: github.event_name != 'pull_request'
