@@ -28,10 +28,11 @@ Every project follows these rules.
 | ID | Rule | Check | Where it applies |
 | --- | --- | --- | --- |
 | BASE-12 | A test runner never retries a failed test, and a focused or skipped test fails the lane. Vitest sets `retry: 0`. Playwright sets `retries: 0` and `forbidOnly: true`. | drift on [baseline/vitest.config.ts](../baseline/vitest.config.ts) and [baseline/playwright.config.ts](../baseline/playwright.config.ts); `noFocusedTests`, `noSkippedTests` | `**/vitest.config.*`, `**/playwright.config.*`, `**/*.test.*`, `**/*.spec.*`, `**/vite.config.*`, `**/package.json`, `.github/workflows/**` |
-| BASE-13 | Pin every build input. `.node-version` names an exact Node LTS release, and it is the one place the Node version is written. `packageManager` names an exact pnpm version. Every entry in `dependencies` and `devDependencies` is an exact version, and `savePrefix: ""` makes `pnpm add` write one. `pnpm-lock.yaml` is committed, and CI installs with `--frozen-lockfile`. CI installs each tool at a stated version and pins each GitHub Action to a commit. Dependabot opens a pull request each week that moves these pins. | drift for the files, review for the rest | `**/.node-version`, `**/package.json`, `**/pnpm-workspace.yaml`, `**/pnpm-lock.yaml`, `.github/workflows/**`, `.github/dependabot.yml`, `**/.nvmrc`, `**/.tool-versions`, `**/mise.toml`, `**/Dockerfile`, `.github/dependabot.yaml` |
+| BASE-13 | Pin every build input other than the language version, which BASE-35 pins. `packageManager` names an exact pnpm version. Every entry in `dependencies` and `devDependencies` is an exact version, and `savePrefix: ""` makes `pnpm add` write one. `pnpm-lock.yaml` is committed, and CI installs with `--frozen-lockfile`. CI installs each tool at a stated version and pins each GitHub Action to a commit. Dependabot opens a pull request each week that moves these pins. | drift for the files, review for the rest | `**/package.json`, `**/pnpm-workspace.yaml`, `**/pnpm-lock.yaml`, `.github/workflows/**`, `.github/dependabot.yml`, `**/.tool-versions`, `**/mise.toml`, `**/Dockerfile`, `.github/dependabot.yaml` |
 | BASE-14 | `pnpm-workspace.yaml` sets `minimumReleaseAge: 10080`, so pnpm installs no release younger than 7 days. `allowBuilds` lists every package that may run an install script, and the pull request that adds one says why it needs to. | drift on [baseline/pnpm-workspace.yaml](../baseline/pnpm-workspace.yaml); review for each `allowBuilds` entry | `**/pnpm-workspace.yaml`, `**/package.json` |
 | BASE-15 | A production `.ts` or `.tsx` file has at most 1,000 lines, counting every line. A file over the limit is split by responsibility, or listed as an exception in the map with a correction. Test files and generated schemas (BASE-21) have no limit. | drift | `**/*.ts`, `**/*.tsx`, `typescript-standards.toml` |
 | BASE-16 | The pull-request lane runs the steps in [README.md](../README.md#pull-request-lane) within a time budget that the map's `lanes` decision states. A check that does not fit the budget runs in another lane that the decision also records. | drift for the decision, review for its content | `typescript-standards.toml`, `.github/workflows/**`, `**/package.json` |
+| BASE-35 | Pin the language version. `.node-version` names an exact Node LTS release, such as `26.13.0`, and CI installs the release it names. It is the one place the Node version is written. A person raises the pin, because Dependabot does not read `.node-version`. | drift for the file, review for CI | `**/.node-version`, `**/.nvmrc`, `**/.tool-versions`, `**/mise.toml`, `**/Dockerfile`, `**/package.json`, `.github/workflows/**` |
 
 ## release
 
@@ -79,9 +80,10 @@ Every project follows these rules.
 - BASE-8: A barrel file makes every importer load every module it lists,
   which slows tests and defeats the bundler's removal of unused code.
 - BASE-12: A retry turns a flaky test into a passing one and hides it.
-- BASE-13: An unpinned toolchain or dependency changes the build when a new
-  version is released, and a pull request then fails for a change it did not
-  make.
+- BASE-13 and BASE-35: An unpinned toolchain or dependency changes the build
+  when a new version is released, and a pull request then fails for a change
+  it did not make. The language version is a rule of its own, so a report
+  shows its result apart from the result of the other pins.
 - BASE-14: Most malicious npm releases are found and withdrawn within days
   of publication, and an install script runs with the developer's or the CI
   runner's rights.

@@ -25,7 +25,7 @@ profiles/
 ├── app.md                     APP-*   React apps that run in a browser
 └── embedded.md                EMB-*   apps whose bundle a program embeds
 baseline/                      files a project copies unchanged
-├── .node-version              the exact Node release (BASE-13)
+├── .node-version              the exact Node release (BASE-35)
 ├── package.json               the scripts, the pins and the size budgets
 ├── pnpm-workspace.yaml        pnpm's install settings (BASE-13, BASE-14)
 ├── tsconfig.json              the compiler settings (BASE-1)
