@@ -89,6 +89,31 @@ jobs:
           path: examples/snippetshelf/test-results/
           retention-days: 7
 
+  # Every rule names a concern group from crumbkit/standards' groups.toml.
+  # The script and the list come from a pinned commit; to use a new group,
+  # add it there first, then move this pin.
+  groups:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read # actions/checkout reads the repository.
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: crumbkit/standards
+          ref: 6d822f58355cab131b73bda9e203ab07e2214675
+          path: .standards
+          persist-credentials: false
+      - name: groups
+        run: .standards/bin/rule-groups .
+
   advisories:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-24.04

@@ -17,7 +17,7 @@ plan, say the same thing in all three.
 ## Index
 
 ```text
-README.md                      profiles, lanes, check tiers, rule globs, toolchain, versions
+README.md                      profiles, lanes, check tiers, groups, rule globs, toolchain, versions
 AGENTS.md                      rules for editing this repository
 adoption.md                    the typescript-standards.toml format
 profiles/
@@ -121,6 +121,17 @@ Every rule names its check. The tiers run from cheapest to most expensive.
   baseline. No drift check for adopting projects ships yet. Until one does,
   a reviewer checks each `drift` rule against the project's files. The rules
   are written so that a script can check them.
+
+## Concern groups
+
+Every rule table has a "Group" column after its ID. It names the rule's
+concern group, such as `language-version` or `testing`, from the list in
+[crumbkit/standards](https://github.com/crumbkit/standards)' `groups.toml`,
+which rust-standards and swift-standards share. This repository's CI runs
+that repository's `bin/rule-groups .` at a pinned commit, and fails when a
+rule table has no Group column, a rule's cell is empty, or a cell names a
+group the list lacks. A rule that needs a new group waits until the group is
+added there and the pin in `.github/workflows/ci.yml` moves.
 
 ## Where a rule applies
 
