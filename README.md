@@ -50,10 +50,11 @@ docs/
 └── decisions/                 the choices behind the rules, and review findings not taken
 .github/workflows/ci.yml       this repository's CI: the lane on the example, drift, rule groups, pins
 bin/drift                      checks that the example uses the baseline unchanged
-bin/pins                       checks profiles/pins.toml
+bin/pins                       checks profiles/pins.toml, and judges its pins against a project with --project
 tests/
 ├── pins/                      pins.toml fixtures for tests/pins.sh
-└── pins.sh                    tests bin/pins and checks profiles/pins.toml
+├── pins.sh                    tests bin/pins and checks profiles/pins.toml
+└── pins.expected              the pins this repository's pins.toml names
 ```
 
 ## Profiles
