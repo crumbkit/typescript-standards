@@ -31,7 +31,7 @@ Every project follows these rules.
 | BASE-13 | `dependencies` | Pin every build input other than the language version, which BASE-35 pins. `packageManager` names an exact pnpm version. Every entry in `dependencies` and `devDependencies` is an exact version, and `savePrefix: ""` makes `pnpm add` write one. `pnpm-lock.yaml` is committed, and CI installs with `--frozen-lockfile`. CI installs each tool at a stated version and pins each GitHub Action to a commit. Dependabot opens a pull request each week that moves these pins. | drift for the files, review for the rest | `**/package.json`, `**/pnpm-workspace.yaml`, `**/pnpm-lock.yaml`, `.github/workflows/**`, `.github/dependabot.yml`, `**/.tool-versions`, `**/mise.toml`, `**/Dockerfile`, `.github/dependabot.yaml` |
 | BASE-14 | `dependencies` | `pnpm-workspace.yaml` sets `minimumReleaseAge: 10080`, so pnpm installs no release younger than 7 days. `allowBuilds` lists every package that may run an install script, and the pull request that adds one says why it needs to. | drift on [baseline/pnpm-workspace.yaml](../baseline/pnpm-workspace.yaml); review for each `allowBuilds` entry | `**/pnpm-workspace.yaml`, `**/package.json` |
 | BASE-15 | `size` | A production `.ts` or `.tsx` file has at most 1,000 lines, counting every line. A file over the limit is split by responsibility, or listed as an exception in the map with a correction. Test files and generated schemas (BASE-21) have no limit. | drift | `**/*.ts`, `**/*.tsx`, `typescript-standards.toml` |
-| BASE-16 | `build` | The pull-request lane runs the steps in [README.md](../README.md#pull-request-lane) within a time budget that the map's `lanes` decision states. A check that does not fit the budget runs in another lane that the decision also records. | drift for the decision, review for its content | `typescript-standards.toml`, `.github/workflows/**`, `**/package.json` |
+| BASE-16 | `build` | The pull-request lane runs the steps in [docs/lanes.md](../docs/lanes.md#pull-request-lane) within a time budget that the map's `lanes` decision states. A check that does not fit the budget runs in another lane that the decision also records. | drift for the decision, review for its content | `typescript-standards.toml`, `.github/workflows/**`, `**/package.json` |
 | BASE-35 | `language-version` | Pin the language version. `.node-version` names an exact Node LTS release, such as `26.13.0`, and CI installs the release it names. It is the one place the Node version is written. A person raises the pin, because Dependabot does not read `.node-version`. | drift for the file, review for CI | `**/.node-version`, `**/.nvmrc`, `**/.tool-versions`, `**/mise.toml`, `**/Dockerfile`, `**/package.json`, `.github/workflows/**` |
 
 ## release
@@ -90,7 +90,7 @@ Every project follows these rules.
 - BASE-15: Long files mix responsibilities and are too large for a person
   or an agent to read whole.
 - BASE-17: Dependabot security alerts do not see the dependencies in the
-  lockfile that pnpm 12 writes (README.md, Toolchain facts), so `pnpm audit`
+  lockfile that pnpm 12 writes (docs/toolchain.md), so `pnpm audit`
   is the advisory check. An advisory can be published after a dependency is
   locked, so a check on pull requests alone misses advisories against code
   already on main.
