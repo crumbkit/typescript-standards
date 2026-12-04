@@ -52,6 +52,7 @@ docs/
 bin/drift                      checks that the example uses the baseline unchanged
 bin/pins                       checks profiles/pins.toml, and judges its pins against a project with --project
 tests/
+├── own-pins/                  projects that this repository's pins are judged against
 ├── pins/                      pins.toml fixtures for tests/pins.sh
 ├── pins.sh                    tests bin/pins and checks profiles/pins.toml
 └── pins.expected              the pins this repository's pins.toml names
