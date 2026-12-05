@@ -1,7 +1,7 @@
 # 0001: Toolchain choices
 
 Decided 2026-11-01. Each choice below names what it was chosen over and why.
-The versions are in README.md.
+The versions are in docs/toolchain.md.
 
 ## pnpm 12, with the version pinned in `packageManager`
 

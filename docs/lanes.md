@@ -54,9 +54,15 @@ with the Node that `.node-version` names and the pnpm that `packageManager`
 names:
 
 ```bash
+pipx run zizmor==1.31.1 ../..
+../../bin/drift
 pnpm install --frozen-lockfile
 pnpm run lint && pnpm run typecheck && pnpm run knip
 pnpm run test && pnpm run build && pnpm run bundle && pnpm run size
+pnpm exec playwright install --with-deps chromium
 pnpm run acceptance
-../../bin/drift
+sh ../../tests/pins.sh
 ```
+
+CI also runs crumbkit/standards' `bin/rule-groups` on the repository from
+the commit its `groups` job pins, which a local checkout does not hold.
