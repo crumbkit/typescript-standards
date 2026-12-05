@@ -39,7 +39,7 @@ baseline/                      files a project copies unchanged
 ├── components.json            the shadcn/ui settings (APP-5)
 └── .gitignore                 ignores that keep the committed bundle (EMB-3)
 templates/                     files a project copies and edits
-├── ci.yml                     a GitHub Actions workflow that runs the lanes below
+├── ci.yml                     a GitHub Actions workflow that runs the lanes in docs/lanes.md
 └── dependabot.yml             weekly updates of every pin Dependabot can move (BASE-13)
 examples/
 └── snippetshelf/              a small app that adopts every profile and passes every check
