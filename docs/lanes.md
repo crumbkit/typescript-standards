@@ -63,3 +63,6 @@ pnpm exec playwright install --with-deps chromium
 pnpm run acceptance
 sh ../../tests/pins.sh
 ```
+
+CI also runs crumbkit/standards' `bin/rule-groups` on the repository from
+the commit its `groups` job pins, which a local checkout does not hold.
