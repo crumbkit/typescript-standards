@@ -14,9 +14,9 @@
   withdrawn.
 - A rule resting on a toolchain fact cites it in
   [docs/toolchain.md](docs/toolchain.md).
-- A baseline version is exact: the newest release at least 7 days old
-  (`npm view <package> time`).
-- A baseline change makes the same change to the example app, which passes
+- A baseline version is exact: the newest release at least 7 days old when
+  checked (`npm view <package> time`).
+- A baseline change also changes the example app, which passes
   [this repository's checks](docs/lanes.md#this-repositorys-checks) before
   every push.
 - Rules describe general patterns, never an adopting project's internals.

@@ -59,5 +59,7 @@ pipx run zizmor==1.31.1 ../..
 pnpm install --frozen-lockfile
 pnpm run lint && pnpm run typecheck && pnpm run knip
 pnpm run test && pnpm run build && pnpm run bundle && pnpm run size
+pnpm exec playwright install --with-deps chromium
 pnpm run acceptance
+sh ../../tests/pins.sh
 ```
