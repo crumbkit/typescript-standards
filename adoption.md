@@ -52,3 +52,13 @@ A decision has four fields, and none may be empty:
   deleted in the change that makes it stale.
 - A finding suppressed at the code with `// biome-ignore <rule>: <reason>`
   needs no exception. The comment's reason is the record (BASE-2).
+
+## The index
+
+A repository that writes this standard's index with trew's
+`scripts/write-index` passes it two commits. `typescript-standards=` is the
+commit that the map's `standards.commit` names. `standards=` is the commit
+of crumbkit/standards that
+[crumbkit/standards' adoption.md](https://github.com/crumbkit/standards/blob/main/adoption.md#1-commit-the-index)
+names: the commit of its `main` branch that the repository reviewed, and the
+same commit in every index the repository holds.
