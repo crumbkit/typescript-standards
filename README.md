@@ -40,7 +40,7 @@ baseline/                      files a project copies unchanged
 └── .gitignore                 ignores that keep the committed bundle (EMB-3)
 templates/                     files a project copies and edits
 ├── ci.yml                     a GitHub Actions workflow that runs the lanes in docs/lanes.md
-└── dependabot.yml             weekly updates of every pin Dependabot can move (BASE-13)
+└── dependabot.yml             weekly and security updates of every pin Dependabot can move (BASE-13, REPO-2 to REPO-4)
 examples/
 └── snippetshelf/              a small app that adopts every profile and passes every check
 docs/

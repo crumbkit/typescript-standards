@@ -1,7 +1,10 @@
-# Dependabot opens the weekly pull requests that move a project's pins
-# (BASE-13). Each ecosystem puts all its updates in one pull request. The
-# 7-day cooldown proposes a release only once it is 7 days old, which is also
-# the age pnpm requires before it installs one (BASE-14). Dependabot does not
+# Dependabot opens the pull requests that move a project's pins (BASE-13).
+# Each ecosystem gets one grouped pull request a week for version updates,
+# and one grouped pull request for security updates as soon as an alert is
+# raised (crumbkit/standards repo-standards REPO-2 to REPO-4). The 7-day
+# cooldown proposes a release only once it is 7 days old, which is also the
+# age pnpm requires before it installs one (BASE-14); it does not apply to
+# security updates. Dependabot does not
 # read .node-version (BASE-35), so a person raises it, and checks the
 # `packageManager` pin of pnpm in the same change.
 version: 2
@@ -15,6 +18,9 @@ updates:
     groups:
       npm:
         patterns: ["*"]
+      npm-security:
+        applies-to: security-updates
+        patterns: ["*"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
@@ -23,4 +29,7 @@ updates:
       default-days: 7
     groups:
       github-actions:
+        patterns: ["*"]
+      github-actions-security:
+        applies-to: security-updates
         patterns: ["*"]
