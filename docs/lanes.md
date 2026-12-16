@@ -65,11 +65,20 @@ sh ../../tests/pins.sh
 sh ../../tests/compliance-results.sh
 ```
 
+Then run the steps of CI's `python` job from the repository's root, with
+[uv](https://docs.astral.sh/uv/):
+
+```bash
+uv lock --check
+uv run --frozen ruff check && uv run --frozen ruff format --check
+uv run --frozen mypy && uv run --frozen pytest
+```
+
 CI also runs crumbkit/standards' `bin/rule-groups` on the repository from
 the commit its `groups` job pins, which a local checkout does not hold.
 
 On every run on main that is not a pull request, the daily schedule
-included, CI's `results` job turns the results of `lane`, `groups` and
-`pins` into the suite `gates` with `scripts/compliance-results.sh`, and its
-`compliance` job uploads trew's report of `standards.toml` for the
+included, CI's `results` job turns the results of `lane`, `groups`, `pins`
+and `python` into the suite `gates` with `scripts/compliance-results.sh`,
+and its `compliance` job uploads trew's report of `standards.toml` for the
 compliance page.

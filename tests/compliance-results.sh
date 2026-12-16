@@ -2,7 +2,8 @@
 # check calls each test function by name, which shellcheck cannot follow.
 # shellcheck disable=SC2329
 # Tests scripts/compliance-results.sh, which turns the results of CI's jobs
-# into the results file of standards.toml's suite `gates`. Each test prints
+# into the results file of standards.toml's suite `gates` and of the
+# python-standards rules that the `python` job checks. Each test prints
 # "ok" or "FAIL" with its name, and the script exits 1 when any test fails.
 set -u
 cd "$(dirname "$0")/.." || exit 2
@@ -39,69 +40,143 @@ results() {
 }
 
 every_job_passes() {
-  results lane=success groups=success pins=success
+  results lane=success groups=success pins=success python=success
   exits 0 && prints '{
   "schema": "trew/results/v1",
   "rules": [
+    {"id": "python-standards/PY-2", "result": "pass"},
+    {"id": "python-standards/PY-3", "result": "pass"},
+    {"id": "python-standards/PY-4", "result": "pass"},
+    {"id": "python-standards/PY-5", "result": "pass"},
+    {"id": "python-standards/PY-6", "result": "pass"},
     {"id": "gates/lane", "result": "pass"},
     {"id": "gates/groups", "result": "pass"},
-    {"id": "gates/pins", "result": "pass"}
+    {"id": "gates/pins", "result": "pass"},
+    {"id": "gates/python", "result": "pass"}
   ]
 }'
 }
 
 a_failed_job_fails_its_case() {
-  results pins=success groups=failure lane=success
+  results pins=success groups=failure lane=success python=success
   exits 0 && prints '{
   "schema": "trew/results/v1",
   "rules": [
+    {"id": "python-standards/PY-2", "result": "pass"},
+    {"id": "python-standards/PY-3", "result": "pass"},
+    {"id": "python-standards/PY-4", "result": "pass"},
+    {"id": "python-standards/PY-5", "result": "pass"},
+    {"id": "python-standards/PY-6", "result": "pass"},
     {"id": "gates/lane", "result": "pass"},
     {"id": "gates/groups", "result": "fail", "output": "the groups job failed; its log in this workflow run says why"},
-    {"id": "gates/pins", "result": "pass"}
+    {"id": "gates/pins", "result": "pass"},
+    {"id": "gates/python", "result": "pass"}
   ]
 }'
 }
 
 a_job_that_did_not_run_is_not_run() {
-  results lane=cancelled groups=skipped pins=success
+  results lane=cancelled groups=skipped pins=success python=success
   exits 0 && prints '{
   "schema": "trew/results/v1",
   "rules": [
+    {"id": "python-standards/PY-2", "result": "pass"},
+    {"id": "python-standards/PY-3", "result": "pass"},
+    {"id": "python-standards/PY-4", "result": "pass"},
+    {"id": "python-standards/PY-5", "result": "pass"},
+    {"id": "python-standards/PY-6", "result": "pass"},
     {"id": "gates/lane", "result": "not_run", "code": "typescript-standards::gates::cancelled", "message": "The lane job was cancelled, so this run did not judge it."},
     {"id": "gates/groups", "result": "not_run", "code": "typescript-standards::gates::skipped", "message": "The groups job was skipped, so this run did not judge it."},
-    {"id": "gates/pins", "result": "pass"}
+    {"id": "gates/pins", "result": "pass"},
+    {"id": "gates/python", "result": "pass"}
   ]
 }'
 }
 
 an_unknown_job_is_refused() {
-  results lane=success groups=success pins=success standards-gate=success
-  exits 2 && quiet && says "the job 'standards-gate' is not a case of the suite gates; the cases are: lane groups pins"
+  results lane=success groups=success pins=success python=success standards-gate=success
+  exits 2 && quiet && says "the job 'standards-gate' is not a case of the suite gates; the cases are: lane groups pins python"
 }
 
 two_jobs_in_one_argument_are_refused() {
-  results "lane groups=success" pins=success
+  results "lane groups=success" pins=success python=success
   exits 2 && quiet && says "the job 'lane groups' is not a case of the suite gates"
 }
 
 an_unknown_result_is_refused() {
-  results lane=success groups=neutral pins=success
+  results lane=success groups=neutral pins=success python=success
   exits 2 && quiet && says "the job 'groups' has the result 'neutral'"
 }
 
 a_missing_job_is_refused() {
-  results lane=success groups=success
-  exits 2 && quiet && says "the job 'pins' has no result; give pins=<result>"
+  results lane=success groups=success pins=success
+  exits 2 && quiet && says "the job 'python' has no result; give python=<result>"
 }
 
 a_job_given_twice_is_refused() {
-  results lane=success groups=success pins=success groups=failure
+  results lane=success groups=success pins=success python=success groups=failure
   exits 2 && quiet && says "the job 'groups' is given twice"
 }
 
 an_argument_without_a_result_is_refused() {
-  results lane=success groups pins=success
+  results lane=success groups pins=success python=success
   exits 2 && quiet && says "the argument 'groups' is not <job>=<result>"
+}
+
+a_failed_python_job_fails_the_rules_it_checks() {
+  results lane=success groups=success pins=success python=failure
+  exits 0 && prints '{
+  "schema": "trew/results/v1",
+  "rules": [
+    {"id": "python-standards/PY-2", "result": "fail", "output": "the python job failed; its log in this workflow run says why"},
+    {"id": "python-standards/PY-3", "result": "fail", "output": "the python job failed; its log in this workflow run says why"},
+    {"id": "python-standards/PY-4", "result": "fail", "output": "the python job failed; its log in this workflow run says why"},
+    {"id": "python-standards/PY-5", "result": "fail", "output": "the python job failed; its log in this workflow run says why"},
+    {"id": "python-standards/PY-6", "result": "fail", "output": "the python job failed; its log in this workflow run says why"},
+    {"id": "gates/lane", "result": "pass"},
+    {"id": "gates/groups", "result": "pass"},
+    {"id": "gates/pins", "result": "pass"},
+    {"id": "gates/python", "result": "fail", "output": "the python job failed; its log in this workflow run says why"}
+  ]
+}'
+}
+
+a_skipped_python_job_leaves_its_rules_not_run() {
+  results lane=success groups=success pins=success python=skipped
+  exits 0 && prints '{
+  "schema": "trew/results/v1",
+  "rules": [
+    {"id": "python-standards/PY-2", "result": "not_run", "code": "typescript-standards::gates::skipped", "message": "The python job was skipped, so this run did not judge it."},
+    {"id": "python-standards/PY-3", "result": "not_run", "code": "typescript-standards::gates::skipped", "message": "The python job was skipped, so this run did not judge it."},
+    {"id": "python-standards/PY-4", "result": "not_run", "code": "typescript-standards::gates::skipped", "message": "The python job was skipped, so this run did not judge it."},
+    {"id": "python-standards/PY-5", "result": "not_run", "code": "typescript-standards::gates::skipped", "message": "The python job was skipped, so this run did not judge it."},
+    {"id": "python-standards/PY-6", "result": "not_run", "code": "typescript-standards::gates::skipped", "message": "The python job was skipped, so this run did not judge it."},
+    {"id": "gates/lane", "result": "pass"},
+    {"id": "gates/groups", "result": "pass"},
+    {"id": "gates/pins", "result": "pass"},
+    {"id": "gates/python", "result": "not_run", "code": "typescript-standards::gates::skipped", "message": "The python job was skipped, so this run did not judge it."}
+  ]
+}'
+}
+
+# Every rule that an index in standards/ puts in the group `testing`, whose
+# title is Tests, gets a result, so the page's Tests cell reads current when
+# the jobs ran. A rule that joins the group without a job to check it fails
+# this test.
+every_rule_of_the_tests_group_gets_a_result() {
+  results lane=success groups=success pins=success python=success
+  exits 0 || return 1
+  for index in standards/*.toml; do
+    standard=$(sed -n 's/^standard = "\(.*\)"$/\1/p' "$index")
+    # Rule ids hold no spaces, so the words of the list are the ids.
+    rules=$(sed -n 's/^"\(.*\)" = "testing"$/\1/p' "$index")
+    for rule in $rules; do
+      grep -qF "{\"id\": \"$standard/$rule\", \"result\": \"pass\"}" "$out" || {
+        echo "the rule $standard/$rule of the Tests group has no result" >"$err"
+        return 1
+      }
+    done
+  done
 }
 
 check "every job passes" every_job_passes
@@ -113,5 +188,8 @@ check "an unknown result is refused" an_unknown_result_is_refused
 check "a missing job is refused" a_missing_job_is_refused
 check "a job given twice is refused" a_job_given_twice_is_refused
 check "an argument without a result is refused" an_argument_without_a_result_is_refused
+check "a failed python job fails the rules it checks" a_failed_python_job_fails_the_rules_it_checks
+check "a skipped python job leaves its rules not run" a_skipped_python_job_leaves_its_rules_not_run
+check "every rule of the Tests group gets a result" every_rule_of_the_tests_group_gets_a_result
 
 exit "$failed"

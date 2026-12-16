@@ -48,13 +48,16 @@ docs/
 ├── rules.md                   check tiers, concern groups, version pins, where a rule applies, versions
 ├── toolchain.md               toolchain facts and the versions the baseline pins
 └── decisions/                 the choices behind the rules, and review findings not taken
-.github/workflows/ci.yml       this repository's CI: the lane on the example, drift, rule groups, pins
+.github/workflows/ci.yml       this repository's CI: the lane on the example, drift, rule groups, pins, the Python checks
 bin/drift                      checks that the example uses the baseline unchanged
 bin/pins                       checks profiles/pins.toml, and judges its pins against a project with --project
+pyproject.toml                 the Python checks of bin/pins, which follow crumbkit/python-standards (python-standards.toml)
 tests/
 ├── own-pins/                  projects that this repository's pins are judged against
 ├── pins/                      pins.toml fixtures for tests/pins.sh
 ├── pins.sh                    tests bin/pins and checks profiles/pins.toml
+├── test_python_files.py       checks that pyproject.toml names every Python script
+├── test_ci_python.py          checks that each CI job that runs Python installs the release .python-version names
 └── pins.expected              the pins this repository's pins.toml names
 ```
 
