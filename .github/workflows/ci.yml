@@ -1,8 +1,10 @@
 # The repository's own lane: templates/ci.yml run against the example app,
-# plus the drift check of the example against the baseline and the check of
-# profiles/pins.toml. `compliance` uploads trew's report of standards.toml
-# from every run on main that is not a pull request, the daily schedule
-# included, so lane, groups and pins run on the schedule too.
+# plus the drift check of the example against the baseline, the check of
+# profiles/pins.toml, and the python job, which checks bin/pins as
+# crumbkit/python-standards requires. `compliance` uploads trew's report of
+# standards.toml from every run on main that is not a pull request, the
+# daily schedule included, so lane, groups, pins and python run on the
+# schedule too.
 name: CI
 
 on:
@@ -22,7 +24,8 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
-# Every run step works in the example app, which uses the baseline unchanged.
+# A run step works in the example app, which uses the baseline unchanged,
+# unless its job sets another folder.
 defaults:
   run:
     working-directory: examples/snippetshelf
@@ -116,9 +119,11 @@ jobs:
         run: .standards/bin/rule-groups .
 
   # tests/pins.sh tests bin/pins against its fixtures and checks
-  # profiles/pins.toml, the BASE-35 pin that trew reads. The runner's
-  # python3 reads TOML with tomllib. tests/compliance-results.sh tests the
-  # script that the `results` job runs.
+  # profiles/pins.toml, the BASE-35 pin that trew reads. It runs bin/pins
+  # on the Python release .python-version names, as the python job does
+  # (python-standards PY-1).
+  # tests/compliance-results.sh tests the script that the `results` job
+  # runs.
   pins:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -131,10 +136,57 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
       - name: pins
         run: sh tests/pins.sh
       - name: compliance-results
         run: sh tests/compliance-results.sh
+
+  # crumbkit/python-standards' job (python-standards.toml), copied from its
+  # templates/ci.yml at the commit the map names. It checks bin/pins and its
+  # two Python tests on the Python release .python-version names.
+  python:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read # actions/checkout reads the repository.
+    # The checks read the whole repository, so they run from its root.
+    defaults:
+      run:
+        working-directory: .
+    env:
+      # uv uses the Python that setup-python installs and never downloads
+      # another.
+      UV_PYTHON_DOWNLOADS: never
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # PY-1: the release .python-version names.
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.15"
+          enable-cache: false
+      # PY-2: uv.lock matches pyproject.toml.
+      - name: lock
+        run: uv lock --check
+      # PY-3
+      - name: lint
+        run: uv run --frozen ruff check
+      # PY-4
+      - name: format
+        run: uv run --frozen ruff format --check
+      # PY-5
+      - name: types
+        run: uv run --frozen mypy
+      # PY-6
+      - name: tests
+        run: uv run --frozen pytest
 
   advisories:
     if: github.event_name != 'pull_request'
@@ -157,12 +209,13 @@ jobs:
       - name: advisories
         run: pnpm audit
 
-  # trew's judgement of standards.toml, whose one rule, REPO-1, holds each
-  # AGENTS.md to at most 200 words (repo-standards.toml). The reusable
-  # workflow runs `trew validate` and `trew report --gate`, which fails when
-  # a rule is failing or not_readable, and uploads nothing. It runs on each
-  # pull request, and the ruleset requires its check, `standards /
-  # compliance`.
+  # trew's judgement of standards.toml. trew judges two rules itself:
+  # REPO-1, which holds each AGENTS.md to at most 200 words
+  # (repo-standards.toml), and PY-1, the Python pin in .python-version
+  # (python-standards.toml). The reusable workflow runs `trew validate` and
+  # `trew report --gate`, which fails when a rule is failing or
+  # not_readable, and uploads nothing. It runs on each pull request, and the
+  # ruleset requires its check, `standards / compliance`.
   standards:
     if: github.event_name == 'pull_request'
     permissions:
@@ -172,13 +225,14 @@ jobs:
       gate: true
 
   # The results file of the suite `gates`, whose cases are the jobs above
-  # that test this repository. scripts/compliance-results.sh writes it from
+  # that test this repository, and of the python-standards rules that the
+  # `python` job checks. scripts/compliance-results.sh writes it from
   # the jobs' results and `compliance` reports with it. It runs when a job
   # fails too, so a failing job fails its case on the page. The results
   # reach the script through env, so no expression is interpolated into a
   # shell command.
   results:
-    needs: [lane, groups, pins]
+    needs: [lane, groups, pins, python]
     if: >-
       !cancelled()
       && github.event_name != 'pull_request'
@@ -200,9 +254,10 @@ jobs:
           LANE: ${{ needs.lane.result }}
           GROUPS: ${{ needs.groups.result }}
           PINS: ${{ needs.pins.result }}
+          PYTHON: ${{ needs.python.result }}
         run: |
           mkdir -p "$RUNNER_TEMP/results"
-          sh scripts/compliance-results.sh "lane=$LANE" "groups=$GROUPS" "pins=$PINS" > "$RUNNER_TEMP/results/gates.json"
+          sh scripts/compliance-results.sh "lane=$LANE" "groups=$GROUPS" "pins=$PINS" "python=$PYTHON" > "$RUNNER_TEMP/results/gates.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: compliance-results
