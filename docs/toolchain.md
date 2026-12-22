@@ -45,7 +45,7 @@ together.
 | node | 26.13.0 | pnpm | 12.15.0 |
 | typescript | 7.0.2 | @biomejs/biome | 2.6.3 |
 | react, react-dom | 19.3.1 | @types/react, @types/react-dom | 19.3.0 |
-| vite | 8.3.5 | @vitejs/plugin-react | 6.1.2 |
+| vite | 8.3.7 | @vitejs/plugin-react | 6.1.2 |
 | tailwindcss, @tailwindcss/vite | 4.3.3 | tw-animate-css | 1.4.0 |
 | @tanstack/react-query | 5.104.5 | @tanstack/react-router | 1.170.46 |
 | zod | 4.6.7 | radix-ui | 1.8.1 |
