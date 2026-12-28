@@ -57,6 +57,7 @@ tests/
 ├── pins/                      pins.toml fixtures for tests/pins.sh
 ├── pins.sh                    tests bin/pins and checks profiles/pins.toml
 ├── test_python_files.py       checks that pyproject.toml names every Python script
+├── test_compliance_jobs.py    checks the [[job]] entries of standards.toml and the compliance job that passes their results to trew
 ├── test_ci_python.py          checks that each CI job that runs Python installs the release .python-version names
 └── pins.expected              the pins this repository's pins.toml names
 ```

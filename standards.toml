@@ -6,7 +6,7 @@
 # for itself.
 # https://github.com/crumbkit/trew/blob/v0.9.0/docs/standards-toml.md
 # describes this file and the index.
-schema = "trew/standards/v1"
+schema = "trew/standards/v3"
 repository = "crumbkit/typescript-standards"
 set = "crumbkit/standards"
 
@@ -17,7 +17,7 @@ set = "crumbkit/standards"
 file = "repo-standards.toml"
 index = "standards/repo-standards.toml"
 
-# crumbkit/python-standards, which bin/pins and its two Python tests follow.
+# crumbkit/python-standards, which bin/pins and its Python tests follow.
 # standards/python-standards.toml is its index, which trew v0.4.0's
 # scripts/write-index writes from the python-standards commit that
 # python-standards.toml names, with the crumbkit/standards commit of
@@ -29,12 +29,39 @@ index = "standards/python-standards.toml"
 
 # The jobs of .github/workflows/ci.yml that test this repository, as one
 # result, which the report counts in the concern group Tests, whose title
-# the python-standards index gives. CI's `results` job gives each case its
-# job's result through scripts/compliance-results.sh. A job that joins them
-# gets a case here, a name in the script's `jobs` and a place in the
-# `results` job's `needs`, and it runs on the daily schedule too, because
-# that run uploads a report.
+# the python-standards index gives. A job that joins them gets a case here,
+# a `[[job]]` below and a place in the `needs` of the `compliance` job, and
+# it runs on the daily schedule too, because that run uploads a report.
 [[suite]]
 name = "gates"
 groups = ["testing"]
 cases = ["lane", "groups", "pins", "python"]
+
+# CI's `compliance` job passes GitHub's `needs` to trew, which gives each
+# rule and case below its job's result. Each job judges its own case of the
+# suite `gates`. The `python` job's lock, lint, format, types and tests
+# steps also check python-standards' PY-2 to PY-6. The `pins` job also runs
+# tests/pins.sh for PY-6, and its case gates/pins carries that result into
+# the Tests group. trew judges PY-1, a version pin, itself.
+[[job]]
+name = "lane"
+judges = ["gates/lane"]
+
+[[job]]
+name = "groups"
+judges = ["gates/groups"]
+
+[[job]]
+name = "pins"
+judges = ["gates/pins"]
+
+[[job]]
+name = "python"
+judges = [
+  "python-standards/PY-2",
+  "python-standards/PY-3",
+  "python-standards/PY-4",
+  "python-standards/PY-5",
+  "python-standards/PY-6",
+  "gates/python",
+]

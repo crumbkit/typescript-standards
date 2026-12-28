@@ -1,0 +1,89 @@
+"""CI's `compliance` job passes GitHub's `needs` to trew's compliance.yml,
+whose `trew results from-jobs` gives each rule and case that a `[[job]]` of
+standards.toml judges that job's result.
+"""
+
+import tomllib
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+ROOT = Path(__file__).resolve().parent.parent
+WORKFLOW = ROOT / ".github" / "workflows" / "ci.yml"
+TREW = "crumbkit/trew/.github/workflows/compliance.yml@"
+
+
+def standards() -> dict[str, Any]:
+    return tomllib.loads((ROOT / "standards.toml").read_text())
+
+
+def jobs() -> dict[str, Any]:
+    found: dict[str, Any] = yaml.safe_load(WORKFLOW.read_text())["jobs"]
+    return found
+
+
+def test_each_lane_job_judges_its_case_and_the_python_job_its_rules() -> None:
+    read = standards()
+    assert read["schema"] == "trew/standards/v3"
+    assert [(job["name"], job["judges"]) for job in read.get("job", [])] == [
+        ("lane", ["gates/lane"]),
+        ("groups", ["gates/groups"]),
+        ("pins", ["gates/pins"]),
+        (
+            "python",
+            [
+                "python-standards/PY-2",
+                "python-standards/PY-3",
+                "python-standards/PY-4",
+                "python-standards/PY-5",
+                "python-standards/PY-6",
+                "gates/python",
+            ],
+        ),
+    ]
+
+
+def test_every_rule_of_the_tests_group_is_judged_by_a_job() -> None:
+    """A rule that an index in standards/ puts in the group `testing`, whose
+    title is Tests, fails this test until a `[[job]]` judges it, so the
+    page's Tests cell reads current when the jobs ran."""
+    judged = {rule for job in standards().get("job", []) for rule in job["judges"]}
+    tests_group = [
+        f"{index['standard']}/{rule}"
+        for path in sorted((ROOT / "standards").glob("*.toml"))
+        for index in [tomllib.loads(path.read_text())]
+        for rule, group in index["rules"].items()
+        if group == "testing"
+    ]
+    assert tests_group != []
+    assert [rule for rule in tests_group if rule not in judged] == []
+
+
+def test_compliance_passes_the_lane_jobs_results_from_every_run_on_main() -> None:
+    compliance = jobs()["compliance"]
+    assert compliance["needs"] == ["lane", "groups", "pins", "python"]
+    assert compliance["if"] == (
+        "!cancelled()"
+        " && github.event_name != 'pull_request'"
+        " && github.event_name != 'merge_group'"
+        " && github.ref == 'refs/heads/main'"
+    )
+    assert compliance["uses"].startswith(TREW)
+    assert compliance["uses"] == jobs()["standards"]["uses"]
+    # GitHub's expression, which the test names as plain text.
+    assert compliance["with"] == {"needs": "${{ toJSON(needs) }}"}
+
+
+def test_the_pull_request_gate_passes_no_needs() -> None:
+    standards_job = jobs()["standards"]
+    assert "needs" not in standards_job
+    assert standards_job["uses"].startswith(TREW)
+    assert standards_job["with"] == {"gate": True}
+
+
+def test_no_job_or_script_of_its_own_writes_a_results_file() -> None:
+    assert "results" not in jobs()
+    assert "compliance-results" not in WORKFLOW.read_text()
+    assert not (ROOT / "scripts" / "compliance-results.sh").exists()
+    assert not (ROOT / "tests" / "compliance-results.sh").exists()
