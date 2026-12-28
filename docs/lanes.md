@@ -62,7 +62,6 @@ pnpm run test && pnpm run build && pnpm run bundle && pnpm run size
 pnpm exec playwright install --with-deps chromium
 pnpm run acceptance
 sh ../../tests/pins.sh
-sh ../../tests/compliance-results.sh
 ```
 
 Then run the steps of CI's `python` job from the repository's root, with
@@ -78,7 +77,7 @@ CI also runs crumbkit/standards' `bin/rule-groups` on the repository from
 the commit its `groups` job pins, which a local checkout does not hold.
 
 On every run on main that is not a pull request, the daily schedule
-included, CI's `results` job turns the results of `lane`, `groups`, `pins`
-and `python` into the suite `gates` with `scripts/compliance-results.sh`,
-and its `compliance` job uploads trew's report of `standards.toml` for the
-compliance page.
+included, CI's `compliance` job passes the results of `lane`, `groups`,
+`pins` and `python` to trew, whose `[[job]]` entries in `standards.toml`
+turn them into the suite `gates`, and uploads trew's report of
+`standards.toml` for the compliance page.
