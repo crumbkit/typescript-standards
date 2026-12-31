@@ -8,9 +8,7 @@ z.config({ jitless: true });
 
 /** Why a request to the API failed, in terms a screen can word (APP-14). */
 export type ApiFailure =
-  | { kind: "status"; status: number }
-  | { kind: "shape"; issues: string }
-  | { kind: "network" };
+  { kind: "status"; status: number } | { kind: "shape"; issues: string } | { kind: "network" };
 
 export class ApiError extends Error {
   readonly failure: ApiFailure;
