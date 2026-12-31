@@ -53,8 +53,10 @@ def test_every_rule_of_the_tests_group_is_judged_by_a_job() -> None:
         f"{index['standard']}/{rule}"
         for path in sorted((ROOT / "standards").glob("*.toml"))
         for index in [tomllib.loads(path.read_text())]
-        for rule, group in index["rules"].items()
-        if group == "testing"
+        for rule, value in index["rules"].items()
+        # trew/index/v2 maps a rule to its group; v3 and newer to a table
+        # that holds the group and the profile.
+        if (value["group"] if isinstance(value, dict) else value) == "testing"
     ]
     assert tests_group != []
     assert [rule for rule in tests_group if rule not in judged] == []
