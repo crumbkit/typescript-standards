@@ -205,8 +205,9 @@ jobs:
       - name: advisories
         run: pnpm audit
 
-  # trew's judgement of standards.toml. trew judges two rules itself:
-  # REPO-1, which holds each AGENTS.md to at most 200 words
+  # trew's judgement of standards.toml. trew judges these rules itself:
+  # REPO-1, which holds each AGENTS.md to at most 200 words, the Dependabot
+  # checks REPO-3 and REPO-4, and the secrets checks REPO-10 and REPO-11
   # (repo-standards.toml), and PY-1, the Python pin in .python-version
   # (python-standards.toml). The reusable workflow runs `trew validate` and
   # `trew report --gate`, which fails when a rule is failing or
