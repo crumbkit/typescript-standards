@@ -41,6 +41,10 @@ def test_each_lane_job_judges_its_case_and_the_python_job_its_rules() -> None:
                 "gates/python",
             ],
         ),
+        # The docs-tree job's results file gives REPO-6, REPO-8 and REPO-9
+        # their results, so its entry judges nothing; compliance.yml fails
+        # when a job of `needs` has no entry.
+        ("docs-tree", []),
     ]
 
 
@@ -64,7 +68,7 @@ def test_every_rule_of_the_tests_group_is_judged_by_a_job() -> None:
 
 def test_compliance_passes_the_lane_jobs_results_from_every_run_on_main() -> None:
     compliance = jobs()["compliance"]
-    assert compliance["needs"] == ["lane", "groups", "pins", "python"]
+    assert compliance["needs"] == ["lane", "groups", "pins", "python", "docs-tree"]
     assert compliance["if"] == (
         "!cancelled()"
         " && github.event_name != 'pull_request'"
@@ -74,14 +78,34 @@ def test_compliance_passes_the_lane_jobs_results_from_every_run_on_main() -> Non
     assert compliance["uses"].startswith(TREW)
     assert compliance["uses"] == jobs()["standards"]["uses"]
     # GitHub's expression, which the test names as plain text.
-    assert compliance["with"] == {"needs": "${{ toJSON(needs) }}"}
+    assert compliance["with"] == {
+        "needs": "${{ toJSON(needs) }}",
+        "results-artifact": "docs-tree",
+    }
 
 
-def test_the_pull_request_gate_passes_no_needs() -> None:
+def test_the_pull_request_gate_reads_the_docs_tree_results_and_no_needs() -> None:
+    """`!cancelled()` keeps the gate running when docs-tree fails, so it
+    finds no results file and fails, where a skipped job would pass."""
     standards_job = jobs()["standards"]
-    assert "needs" not in standards_job
+    assert standards_job["needs"] == ["docs-tree"]
+    assert standards_job["if"] == (
+        "!cancelled() && github.event_name == 'pull_request'"
+    )
     assert standards_job["uses"].startswith(TREW)
-    assert standards_job["with"] == {"gate": True}
+    assert standards_job["with"] == {"gate": True, "results-artifact": "docs-tree"}
+
+
+def test_docs_tree_runs_ungated_at_the_commit_the_index_names() -> None:
+    """Without `gate`, docs-tree uploads its results in every run, and the
+    pin moves with the index's commit."""
+    docs_tree = jobs()["docs-tree"]
+    index = tomllib.loads((ROOT / "standards" / "repo-standards.toml").read_text())
+    assert docs_tree["uses"] == (
+        "crumbkit/standards/.github/workflows/docs-tree.yml@" + index["commit"]
+    )
+    assert "with" not in docs_tree
+    assert "if" not in docs_tree
 
 
 def test_no_job_or_script_of_its_own_writes_a_results_file() -> None:

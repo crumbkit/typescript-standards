@@ -1,0 +1,54 @@
+# Dependabot opens the weekly pull requests that move typescript-standards'
+# pins (REPO-2, REPO-3). Each ecosystem puts all its version updates in one
+# pull request. The 7-day cooldown proposes a release only once it is 7
+# days old, so a release that is yanked soon after publication is never
+# proposed. Each ecosystem also puts its security updates in one pull
+# request (REPO-4). Whoever merges that pull request waits until its
+# release is 24 hours old (REPO-5).
+#
+# One npm entry covers baseline and examples/snippetshelf, and its group
+# spans both folders, so a bump changes the baseline and the example app in
+# one pull request, as AGENTS.md requires. Its reviewer checks that each
+# new baseline version is exact and at least 7 days old.
+#
+# tests/pins/projects holds Package.swift and rust-toolchain.toml files
+# that only tests/pins.sh reads, so repo-standards.toml leaves it out of
+# REPO-2.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      github-actions:
+        patterns: ["*"]
+      github-actions-security:
+        applies-to: security-updates
+        patterns: ["*"]
+  - package-ecosystem: npm
+    directories: ["/baseline", "/examples/snippetshelf"]
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      npm:
+        patterns: ["*"]
+      npm-security:
+        applies-to: security-updates
+        patterns: ["*"]
+  - package-ecosystem: uv
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      uv:
+        patterns: ["*"]
+      uv-security:
+        applies-to: security-updates
+        patterns: ["*"]
