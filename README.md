@@ -18,6 +18,7 @@ plan, say the same thing in all three.
 
 ```text
 README.md                      what the standards are, this index and the profiles
+DOCS.md                        the index of the docs, which AGENTS.md links
 AGENTS.md                      rules for editing this repository
 adoption.md                    the typescript-standards.toml format
 profiles/
@@ -48,7 +49,8 @@ docs/
 ├── rules.md                   check tiers, concern groups, version pins, where a rule applies, versions
 ├── toolchain.md               toolchain facts and the versions the baseline pins
 └── decisions/                 the choices behind the rules, and review findings not taken
-.github/workflows/ci.yml       this repository's CI: the lane on the example, drift, rule groups, pins, the Python checks
+.github/workflows/ci.yml       this repository's CI: the lane on the example, drift, rule groups, pins, the Python checks, the docs tree
+.github/dependabot.yml         the weekly pull requests that move this repository's pins, the baseline's included
 bin/drift                      checks that the example uses the baseline unchanged
 bin/pins                       checks profiles/pins.toml, and judges its pins against a project with --project
 pyproject.toml                 the Python checks of bin/pins, which follow crumbkit/python-standards (python-standards.toml)

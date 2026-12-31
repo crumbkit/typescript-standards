@@ -4,7 +4,8 @@
 # crumbkit/python-standards requires. `compliance` uploads trew's report of
 # standards.toml from every run on main that is not a pull request, the
 # daily schedule included, so lane, groups, pins and python run on the
-# schedule too.
+# schedule too. The docs-tree job runs crumbkit/standards' docs-tree check
+# for trew's `standards` and `compliance` jobs.
 name: CI
 
 on:
@@ -207,19 +208,40 @@ jobs:
 
   # trew's judgement of standards.toml. trew judges these rules itself:
   # REPO-1, which holds each AGENTS.md to at most 200 words, the Dependabot
-  # checks REPO-3 and REPO-4, and the secrets checks REPO-10 and REPO-11
+  # checks REPO-2 to REPO-4, REPO-7, which holds DOCS.md to at most 400
+  # words, and the secrets checks REPO-10 and REPO-11
   # (repo-standards.toml), and PY-1, the Python pin in .python-version
-  # (python-standards.toml). The reusable workflow runs `trew validate` and
-  # `trew report --gate`, which fails when a rule is failing or
-  # not_readable, and uploads nothing. It runs on each pull request, and the
-  # ruleset requires its check, `standards / compliance`.
+  # (python-standards.toml). It takes REPO-6, REPO-8 and REPO-9 from the
+  # `docs-tree` job's results artifact. The reusable workflow runs `trew
+  # validate` and `trew report --gate`, which fails when a rule is failing
+  # or not_readable, and uploads nothing. It runs on each pull request, and
+  # the ruleset requires its check, `standards / compliance`. `!cancelled()`
+  # keeps it running when `docs-tree` fails, so it then finds no results
+  # file and fails, where a skipped job would count as passed.
   standards:
-    if: github.event_name == 'pull_request'
+    needs: [docs-tree]
+    if: >-
+      !cancelled()
+      && github.event_name == 'pull_request'
     permissions:
       contents: read # The reusable workflow's actions/checkout reads the repository.
     uses: crumbkit/trew/.github/workflows/compliance.yml@16e6aa0a8a2824a3da36bc54a9dad624fff3eac2 # v0.9.0
     with:
       gate: true
+      results-artifact: docs-tree
+
+  # REPO-6, REPO-8 and REPO-9: crumbkit/standards' docs-tree.yml runs
+  # bin/docs-tree from the commit that standards/repo-standards.toml names,
+  # and the pin below is that same commit, so the two move together. It
+  # runs without `gate` in every run, so it uploads the results as the
+  # artifact `docs-tree`, and fails only when the script cannot run.
+  # `standards` passes the artifact to trew's gate, so a pull request fails
+  # when DOCS.md, a doc's word budget or a link of the docs tree breaks a
+  # rule, and `compliance` passes it to trew's report on main.
+  docs-tree:
+    permissions:
+      contents: read # The reusable workflow's actions/checkout reads the repository.
+    uses: crumbkit/standards/.github/workflows/docs-tree.yml@4a577b7c8d7c425816483fe03c642a2d406b474a
 
   # trew's report of standards.toml, which compliance-site's
   # `github-artifact` source reads as the artifact `compliance`. The
@@ -227,16 +249,18 @@ jobs:
   # with GitHub's `needs`, which gives each rule and case that a `[[job]]`
   # of standards.toml judges that job's result: each job's case of the
   # suite `gates`, and the python-standards rules that the `python` job
-  # checks. `trew report` judges the rest and uploads the report. It runs
-  # after `lane`, `groups`, `pins` and `python` in every run on main that
-  # is not a pull request or the merge queue: a push, a run started by hand
-  # on main and the daily schedule. It runs when a job fails too, so a
+  # checks. It reads REPO-6, REPO-8 and REPO-9 from the `docs-tree` job's
+  # results artifact, and the `[[job]]` of `docs-tree` judges nothing.
+  # `trew report` judges the rest and uploads the report. It runs after
+  # `lane`, `groups`, `pins`, `python` and `docs-tree` in every run on main
+  # that is not a pull request or the merge queue: a push, a run started by
+  # hand on main and the daily schedule. It runs when a job fails too, so a
   # failing job fails its case on the page. `needs` reaches trew only
   # through the environment, so no expression is interpolated into a shell
   # command. `trew report` exits with 0 whatever state the rules are in, so
   # the job fails only when standards.toml, an index or `needs` is invalid.
   compliance:
-    needs: [lane, groups, pins, python]
+    needs: [lane, groups, pins, python, docs-tree]
     if: >-
       !cancelled()
       && github.event_name != 'pull_request'
@@ -247,3 +271,4 @@ jobs:
     uses: crumbkit/trew/.github/workflows/compliance.yml@16e6aa0a8a2824a3da36bc54a9dad624fff3eac2 # v0.9.0
     with:
       needs: ${{ toJSON(needs) }}
+      results-artifact: docs-tree
